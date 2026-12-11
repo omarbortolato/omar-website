@@ -65,6 +65,20 @@ const projects: Project[] = [
     external: true,
   },
   {
+    id: "escappa",
+    badge: {
+      label:   "Active",
+      classes: "bg-green-100 text-green-700 border border-green-200",
+    },
+    logo:        "/images/escappa-logo.png",
+    title:       "Escappa!",
+    description:
+      "L'escape room da tavolo personalizzata: i vostri nomi, le foto e le frasi di famiglia in carte da stampare. Da un regalo di Natale a business online in tre giorni.",
+    tags:     ["AI generativa", "E-commerce", "Automazione"],
+    href:     "https://www.escappa.it/?utm_source=omarbortolato.it&utm_medium=sito&utm_campaign=progetti",
+    external: true,
+  },
+  {
     id: "aifriday",
     badge: {
       label:   "Active",

@@ -93,6 +93,17 @@ const FABRIKA_PROMO: GuidePromo = {
   href: "https://app.ai-fabrika.com/plus/new?coupon=OMARWEBSITE20",
 };
 
+const ESCAPPA_PROMO: GuidePromo = {
+  slug: "",
+  label: "Prova Escappa!",
+  heading: "Un regalo di Natale che si costruisce insieme",
+  body:
+    "Scegli l'avventura, racconta chi gioca con nomi, foto e frasi, guarda gratis le prime carte. Poi scarichi i PDF, li ritagliate insieme e giocate intorno al tavolo. Se non fai in tempo a stampare, c'è la gift card.",
+  cta: "Crea il tuo gioco su escappa.it",
+  micro: "Prezzo di lancio: 7,50 € a gioco invece di 14,99 €. Per la copisteria ordina entro il 18 dicembre, per stampare a casa entro il 23.",
+  href: "https://www.escappa.it/natale/?utm_source=omarbortolato.it&utm_medium=blog&utm_campaign=natale2026",
+};
+
 const PROMO_BY_POST: Record<string, GuidePromo> = {
   "lai-puo-darti-un-aumento-di-stipendio": CRESCITA_PROMO,
   "da-utente-ad-architetto-costruire-la-piattaforma-prima-delle-idee": SWARM_PROMO,
@@ -103,6 +114,7 @@ const PROMO_BY_POST: Record<string, GuidePromo> = {
   "il-cantiere-infinito": SWARM_PROMO,
   "ai-friday-se-vuoi-cambiare-le-cose-cambia": CRESCITA_PROMO,
   "il-software-fatto-con-lai-funziona-ma-e-sicuro-e-in-regola": FABRIKA_PROMO,
+  "da-un-regalo-di-natale-a-un-business-in-tre-giorni": ESCAPPA_PROMO,
 };
 
 export function guidePromoForPost(slug: string): GuidePromo | null {

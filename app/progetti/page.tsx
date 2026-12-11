@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 export const metadata: Metadata = {
   title: "Progetti — Omar Bortolato | AI in Produzione",
   description:
-    "8 progetti reali dove l'AI viene applicata ogni giorno: sicurezza del software, holding, e-commerce, real estate, software. Numeri concreti, non teoria.",
+    "9 progetti reali dove l'AI viene applicata ogni giorno: sicurezza del software, holding, giochi su misura, e-commerce, real estate, software. Numeri concreti, non teoria.",
 };
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -83,6 +83,27 @@ const projects: Project[] = [
     tags: ["Claude Code", "Agenti AI", "Holding", "Piattaforma"],
     image: null,
     imageAlt: "Sidelia",
+  },
+  {
+    id: "escappa",
+    status: { label: "Active", classes: STATUS.active },
+    title: "Escappa!",
+    subtitle: "L'escape room da tavolo dove i protagonisti siete voi: nomi, foto e frasi della tua famiglia, da stampare e giocare.",
+    description: [
+      "È nato come un regalo di Natale per la mia famiglia: un'escape room da tavolo con le nostre facce, i nostri nomi e le frasi che diciamo sempre. È piaciuto a un amico e a sua moglie, e con la nostra piattaforma AI in tre giorni è diventato un business online.",
+      "Rispondi a qualche domanda su chi gioca, guardi gratis le prime carte, paghi e scarichi i PDF da stampare a casa o in copisteria. Dietro c'è tutto: avventure già collaudate riempite con il tuo gruppo, ordini, coupon, gift card, generazione dei PDF e marketing automatizzato.",
+    ],
+    metrics: [
+      { value: "3 giorni", label: "dall'idea al sito online" },
+      { value: "2–6", label: "giocatori, o quanti volete" },
+      { value: "40–90'", label: "ogni avventura" },
+      { value: "PDF", label: "da stampare e ritagliare" },
+    ],
+    tags: ["Claude Code", "AI generativa", "E-commerce", "Automazione"],
+    image: "/images/escappa-screenshot.png",
+    imageAlt: "Escappa! — L'escape room da tavolo personalizzata",
+    imagePosition: "object-left",
+    href: "https://www.escappa.it/?utm_source=omarbortolato.it&utm_medium=sito&utm_campaign=progetti",
   },
   {
     id: "aifriday",
@@ -296,7 +317,7 @@ export default function ProgettiPage() {
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-primary-800 transition-colors"
                           >
-                            {project.href.replace(/^https?:\/\//, "")}
+                            {project.href.replace(/^https?:\/\//, "").replace(/\?.*$/, "").replace(/\/$/, "")}
                             <ExternalLink size={11} />
                           </a>
                         )}
