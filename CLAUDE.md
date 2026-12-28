@@ -231,6 +231,13 @@ Guides pipeline:
 - Paginazione: getBooks() recupera TUTTI i libri con loop su has_more (non fermarsi a 100)
 - Revalidate: 300s sia per fetch Notion che per la pagina
 
+### Link Amazon (affiliazione) — regola per TUTTI i contenuti
+- Tag affiliato Amazon: **`omar0d67-21`** (dal 28/12/2026). Il vecchio `omarbortolato-21` è SCADUTO: non usarlo mai.
+- Formato del link: `https://www.amazon.it/dp/{ASIN}?tag=omar0d67-21`; se l'ASIN non si trova, ricerca `https://www.amazon.it/s?k={titolo+autore}&tag=omar0d67-21`.
+- Niente link corti `amzn.to`: nascondono il tag e non si possono aggiornare.
+- Vale per il campo `Amazon Link` dei Libri, per i PDF delle spremute e per ogni articolo del blog o post che cita un libro: accanto alla spremuta (`/libri/{slug}`) si mette anche il link Amazon affiliato.
+- Se il tag cambia di nuovo: aggiornare `AMAZON_TAG` in `scripts/auto-genera-spremuta.ts`, il campo `Amazon Link` su Notion e i link (annotazioni URI) dentro `public/spremute/*.pdf`.
+
 ### Cover Image
 - Campo Notion `Cover Image`: URL stringa, può essere path locale (`/covers/slug.jpg`) o URL esterno
 - File locali: `public/covers/{slug}.jpg` — devono essere commitati su GitHub per apparire su Vercel

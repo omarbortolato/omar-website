@@ -57,7 +57,7 @@ const NOTION_VERSION = "2022-06-28";
 const TEMPLATE_PATH = path.join(ROOT, "templates", "spremute", "TEMPLATE.html");
 const OUTPUT_DIR = path.join(ROOT, "public", "spremute");
 const COVERS_DIR = path.join(ROOT, "public", "covers");
-const AMAZON_TAG = "omarbortolato-21";
+const AMAZON_TAG = "omar0d67-21"; // tag affiliato Amazon dal 28/12/2026 (il vecchio omarbortolato-21 è scaduto)
 // Storia breve, perché spiega il presente. Il 2026-08-10 si era scoperto che l'alias
 // "claude-sonnet-4-5" non esisteva più fra i modelli dell'API, e si era rimesso l'id datato
 // lasciando un "da fare: instradare sul gateway". Il 22/08 quel da-fare è stato chiuso: la
