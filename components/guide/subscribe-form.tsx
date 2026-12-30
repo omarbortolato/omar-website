@@ -42,7 +42,6 @@ export function SubscribeForm({ guide, overrideDownloadUrl, source }: SubscribeF
           source: source ?? "sito",
           // consenso al marketing: separato dalla richiesta del file e mai preselezionato
           marketingConsent: consent,
-          downloadUrl: overrideDownloadUrl ?? undefined,
         }),
       });
 

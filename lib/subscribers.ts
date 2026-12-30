@@ -1,0 +1,49 @@
+import { createHmac, timingSafeEqual } from "crypto";
+
+/* ─── Iscritti: quello che serve a più di una rotta ──────────────────────────
+   Il link «cancellati» deve funzionare con un clic e valere solo per chi lo
+   riceve: porta l'indirizzo e una firma. La firma usa una chiave che il server
+   ha già, mescolata con un'etichetta: così non serve una variabile in più, e
+   dalla firma non si risale alla chiave.                                      */
+
+export const SUBSCRIBERS_DB_ID = "c3a083f7da8340bd923d3e4312aafae2";
+export const NOTION_VERSION = "2022-06-28";
+const SITE = "https://www.omarbortolato.it";
+
+export function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+export function normalizeEmail(value: string): string {
+  return value.trim().toLowerCase();
+}
+
+function sign(email: string): string | null {
+  const secret = process.env.UNSUBSCRIBE_SECRET || process.env.NOTION_API_KEY;
+  if (!secret) return null;
+  return createHmac("sha256", `unsubscribe:${secret}`)
+    .update(normalizeEmail(email))
+    .digest("hex")
+    .slice(0, 40);
+}
+
+export function unsubscribeQuery(email: string): string | null {
+  const t = sign(email);
+  return t ? `e=${encodeURIComponent(normalizeEmail(email))}&t=${t}` : null;
+}
+
+export function unsubscribeUrls(email: string): { page: string; oneClick: string } | null {
+  const q = unsubscribeQuery(email);
+  return q ? { page: `${SITE}/unsubscribe?${q}`, oneClick: `${SITE}/api/unsubscribe?${q}` } : null;
+}
+
+export function isValidToken(email: string, token: string): boolean {
+  const expected = sign(email);
+  if (!expected || token.length !== expected.length) return false;
+  return timingSafeEqual(Buffer.from(expected), Buffer.from(token));
+}

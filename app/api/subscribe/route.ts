@@ -1,41 +1,80 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
+import { getBook } from "@/lib/books";
 
-const SUBSCRIBERS_DB_ID = "c3a083f7da8340bd923d3e4312aafae2";
-const NOTION_VERSION = "2022-06-28";
-const DEFAULT_PDF_URL = "https://www.omarbortolato.it/downloads/guida-claude-code.pdf";
+import {
+  escapeHtml,
+  NOTION_VERSION,
+  SUBSCRIBERS_DB_ID,
+  unsubscribeUrls,
+} from "@/lib/subscribers";
+
+const SITE = "https://www.omarbortolato.it";
+const COURSE = "effetto-lavatrice";
+const LESSON_URL = `${SITE}/effetto-lavatrice/lesson-1`;
+
+/**
+ * Il link che finisce nell'email lo decide il server, mai chi chiama la rotta:
+ * altrimenti chiunque potrebbe spedire, a nome di Omar, un'email con un link suo.
+ * Una guida nuova con un PDF va aggiunta qui.
+ */
+const DOWNLOADS: Record<string, string> = {
+  "come-ho-costruito-questo-sito": `${SITE}/downloads/guida-claude-code.pdf`,
+  "la-richiesta-di-crescita": `${SITE}/downloads/la-richiesta-di-crescita.pdf`,
+  "governare-swarm-agenti": `${SITE}/downloads/governare-swarm-agenti.pdf`,
+  [COURSE]: LESSON_URL,
+};
+
+async function resolveDownload(guide: string): Promise<string | null> {
+  if (Object.prototype.hasOwnProperty.call(DOWNLOADS, guide)) return DOWNLOADS[guide];
+  if (guide.startsWith("spremuta-")) {
+    const book = await getBook(guide.slice("spremuta-".length));
+    if (book?.pdfUrl) return new URL(book.pdfUrl, SITE).toString();
+  }
+  return null;
+}
 
 export async function POST(request: NextRequest) {
   try {
     const {
-      email,
-      name,
-      guide,
-      source,
+      email: rawEmail,
+      name: rawName,
+      guide: rawGuide,
+      source: rawSource,
       marketingConsent,
-      downloadUrl: clientDownloadUrl,
     } = await request.json() as {
       email?: string;
       name?: string;
       guide?: string;
       source?: string;
       marketingConsent?: boolean;
-      downloadUrl?: string;
     };
 
-    if (!email || !email.includes("@")) {
+    const email = typeof rawEmail === "string" ? rawEmail.trim() : "";
+    if (email.length > 254 || !/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(email)) {
       return NextResponse.json({ error: "Email non valida." }, { status: 400 });
     }
+    // Nome e provenienza arrivano da fuori: si accorciano qui e si «puliscono» nelle email.
+    const name = typeof rawName === "string" ? rawName.trim().slice(0, 80) : "";
+    const source =
+      typeof rawSource === "string" ? rawSource.replace(/,/g, " ").trim().slice(0, 60) || "sito" : "sito";
+    const guide = typeof rawGuide === "string" && rawGuide ? rawGuide : "come-ho-costruito-questo-sito";
 
-    const isBook = (guide ?? "").startsWith("spremuta-");
-    const finalDownloadUrl = clientDownloadUrl ?? DEFAULT_PDF_URL;
+    const isBook = guide.startsWith("spremuta-");
+    const isCourse = guide === COURSE;
+    const finalDownloadUrl = await resolveDownload(guide);
+    if (!finalDownloadUrl) {
+      return NextResponse.json({ error: "Contenuto non trovato. Riprova fra poco." }, { status: 404 });
+    }
+    const safeName = escapeHtml(name);
+    const unsubscribe = unsubscribeUrls(email);
 
     // 1. Salva su Notion
     await saveToNotion({
       email,
-      name: name ?? "",
-      guide: guide ?? "come-ho-costruito-questo-sito",
-      source: source ?? "sito",
+      name,
+      guide,
+      source,
       marketingConsent: marketingConsent === true,
     });
 
@@ -49,10 +88,25 @@ export async function POST(request: NextRequest) {
         const { data, error } = await resend.emails.send({
           from: "Omar Bortolato <omar@omarbortolato.it>",
           to: [email],
-          subject: isBook ? "🍊 La tua Spremuta è pronta!" : "Ecco la tua guida gratuita!",
-          html: isBook
-            ? buildBookEmail(name ?? "", finalDownloadUrl, guide ?? "")
-            : buildGuideEmail(name ?? "", finalDownloadUrl),
+          subject: isCourse
+            ? "La prima lezione (e un foglio)"
+            : isBook
+              ? "🍊 La tua Spremuta è pronta!"
+              : "Ecco la tua guida gratuita!",
+          html: isCourse
+            ? buildCourseEmail(safeName, finalDownloadUrl, unsubscribe?.page ?? null)
+            : isBook
+              ? buildBookEmail(safeName, finalDownloadUrl, guide)
+              : buildGuideEmail(safeName, finalDownloadUrl, GUIDE_TITLES[guide] ?? ""),
+          ...(isCourse ? { replyTo: "omarbortolato@gmail.com" } : {}),
+          ...(isCourse && unsubscribe
+            ? {
+                headers: {
+                  "List-Unsubscribe": `<${unsubscribe.oneClick}>`,
+                  "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+                },
+              }
+            : {}),
         });
         if (error) {
           console.error("[subscribe] Resend error:", JSON.stringify(error));
@@ -69,13 +123,17 @@ export async function POST(request: NextRequest) {
         const { error: notifyError } = await resend.emails.send({
           from: "Omar Bortolato <omar@omarbortolato.it>",
           to: ["omarbortolato@gmail.com"],
-          subject: isBook ? "🍊 Nuova Spremuta scaricata" : "📥 Nuovo iscritto guida",
+          subject: isCourse
+            ? "🧺 Nuovo iscritto a Effetto Lavatrice"
+            : isBook
+              ? "🍊 Nuova Spremuta scaricata"
+              : "📥 Nuovo iscritto guida",
           html: buildNotificationEmail(
-            email,
-            name ?? "",
-            guide ?? "",
+            escapeHtml(email),
+            safeName,
+            escapeHtml(guide),
             isBook,
-            source ?? "sito",
+            escapeHtml(source),
             marketingConsent === true
           ),
         });
@@ -98,11 +156,45 @@ export async function POST(request: NextRequest) {
 
 // ─── Email templates ──────────────────────────────────────────────────────────
 
-function buildGuideEmail(name: string, downloadUrl: string): string {
+const GUIDE_TITLES: Record<string, string> = {
+  "come-ho-costruito-questo-sito": "Come ho costruito questo sito con Claude Code",
+  "la-richiesta-di-crescita": "La Richiesta di Crescita",
+  "governare-swarm-agenti": "Governare uno swarm di agenti",
+};
+
+function buildCourseEmail(name: string, lessonUrl: string, unsubscribeUrl: string | null): string {
+  return `
+    <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #111827; line-height: 1.6;">
+      <p>Ciao${name ? " " + name : ""},</p>
+      <p>ecco la prima lezione di Effetto Lavatrice. Dura meno di cinque minuti.</p>
+      <p style="margin: 24px 0;">
+        <a href="${lessonUrl}"
+           style="background-color: #1E3A8A; color: white; padding: 12px 24px;
+                  text-decoration: none; border-radius: 6px; font-weight: bold;
+                  display: inline-block;">Guarda la lezione</a>
+      </p>
+      <p>Prima di premere play prendi un foglio. Alla fine ti chiedo di scrivere due righe: quante ore a settimana vorresti riprenderti, e con chi o per fare cosa. «Stare meglio» non vale. «Mercoledì alle cinque al parco» sì.</p>
+      <p>Se ti va, rispondi a questa email e dimmi che cosa hai scritto. Le leggo io.</p>
+      <p>Quando apre il corso ti avviso prima degli altri: corso e libro insieme, 47 €.</p>
+      <p>A presto,<br/>Omar</p>
+      <hr style="border: none; border-top: 1px solid #E5E7EB; margin: 24px 0;" />
+      <p style="color: #6B7280; font-size: 12px;">
+        Ricevi questa email perché hai chiesto la prima lezione su omarbortolato.it.
+        Se non vuoi più essere avvisato, ${
+          unsubscribeUrl
+            ? `<a href="${unsubscribeUrl}" style="color: #6B7280;">cancellati qui</a>`
+            : "rispondi «cancellami»"
+        }.
+      </p>
+    </div>
+  `;
+}
+
+function buildGuideEmail(name: string, downloadUrl: string, title: string): string {
   return `
     <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #111827;">
       <h2 style="color: #1E3A8A;">Ciao${name ? " " + name : ""}!</h2>
-      <p>Grazie per aver scaricato la guida <strong>"Come ho costruito questo sito con Claude Code"</strong>.</p>
+      <p>Grazie per aver scaricato la guida <strong>"${title}"</strong>.</p>
       <p>Ecco il link diretto per scaricarla:</p>
       <p style="text-align: center; margin: 24px 0;">
         <a href="${downloadUrl}"
@@ -166,7 +258,7 @@ function buildNotificationEmail(
   source: string,
   marketingConsent: boolean
 ): string {
-  const label = isBook ? "Spremuta" : "Guida";
+  const label = isBook ? "Spremuta" : "Contenuto";
   return `
     <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #111827;">
       <h2 style="color: #1E3A8A;">📥 Nuovo iscritto</h2>
@@ -249,7 +341,13 @@ async function saveToNotion(sub: {
             ? { "Data consenso": { date: { start: today } } }
             : {}),
           "Stato sequenza": {
-            select: { name: sub.marketingConsent ? "da agganciare" : "nessuna" },
+            select: { name:
+                sub.guide === COURSE
+                  ? "lista d'attesa"
+                  : sub.marketingConsent
+                    ? "da agganciare"
+                    : "nessuna",
+            },
           },
         },
       }),

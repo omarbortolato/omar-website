@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 const CONTACT_EMAIL = "omarbortolato@gmail.com";
-const UPDATED = "4 agosto 2026";
+const UPDATED = "30 dicembre 2026";
 
 export default function PrivacyPage() {
   return (
@@ -66,15 +66,24 @@ export default function PrivacyPage() {
             mandarti il file.
           </p>
 
+          <h3>Quando entri nella lista d&apos;attesa di Effetto Lavatrice</h3>
+          <p>
+            Raccolgo il tuo <strong>indirizzo email</strong>, il <strong>nome</strong> se decidi di
+            inserirlo, la <strong>pagina di provenienza</strong> e la <strong>data</strong>. Servono
+            a mandarti la prima lezione e ad avvisarti quando apre il corso, cioè a fare quello che
+            hai chiesto iscrivendoti. La base giuridica è la stessa: l&apos;articolo 6, paragrafo 1,
+            lettera b. Ogni email ha un link per cancellarti con un clic.
+          </p>
+
           <h3>Se acconsenti agli aggiornamenti</h3>
           <p>
-            Il modulo di download contiene una casella separata e facoltativa per ricevere
+            Ogni modulo contiene una casella separata e facoltativa per ricevere
             aggiornamenti su nuovi contenuti. Se la spunti, conservo anche il fatto che hai dato il
             consenso e la data in cui l&apos;hai dato. La base giuridica in quel caso è il tuo
             consenso, ai sensi dell&apos;articolo 6, paragrafo 1, lettera a.
           </p>
           <p>
-            Il consenso è facoltativo: se non lo dai, scarichi comunque il file e non ricevi
+            Il consenso è facoltativo: se non lo dai, ricevi comunque quello che hai chiesto e
             nient&apos;altro. Puoi revocarlo quando vuoi, scrivendo a{" "}
             <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> o usando il link di
             cancellazione presente in ogni comunicazione. La revoca non pregiudica la liceità del
@@ -109,7 +118,7 @@ export default function PrivacyPage() {
           </p>
           <ul>
             <li><strong>Vercel</strong>, per l&apos;hosting del sito.</li>
-            <li><strong>Notion</strong>, dove sono archiviati gli iscritti alle guide.</li>
+            <li><strong>Notion</strong>, dove sono archiviati gli iscritti alle guide e alla lista d&apos;attesa.</li>
             <li><strong>Resend</strong>, per l&apos;invio delle email.</li>
             <li><strong>Cal.com</strong>, per le prenotazioni delle call.</li>
           </ul>
@@ -130,6 +139,10 @@ export default function PrivacyPage() {
             <li>
               <strong>Richieste di download:</strong> finché sono utili a capire quali contenuti
               funzionano, e comunque non oltre 24 mesi dall&apos;ultimo contatto.
+            </li>
+            <li>
+              <strong>Lista d&apos;attesa di Effetto Lavatrice:</strong> finché non ti cancelli, e
+              comunque non oltre 24 mesi dall&apos;ultimo contatto.
             </li>
             <li>
               <strong>Consenso agli aggiornamenti:</strong> fino a revoca. Se revochi, cancello
