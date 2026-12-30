@@ -96,12 +96,12 @@ const FABRIKA_PROMO: GuidePromo = {
 const ESCAPPA_PROMO: GuidePromo = {
   slug: "",
   label: "Prova Escappa!",
-  heading: "Un regalo di Natale che si costruisce insieme",
+  heading: "Un regalo che parla di chi lo riceve",
   body:
-    "Scegli l'avventura, racconta chi gioca con nomi, foto e frasi, guarda gratis le prime carte. Poi scarichi i PDF, li ritagliate insieme e giocate intorno al tavolo. Se non fai in tempo a stampare, c'è la gift card.",
+    "Per un compleanno, un anniversario o una serata tutti insieme: scegli l'avventura e racconta chi gioca, con nomi, foto e frasi. Controlli l'anteprima delle carte, scarichi i PDF, li ritagliate e giocate intorno al tavolo.",
   cta: "Crea il tuo gioco su escappa.it",
-  micro: "Prezzo di lancio: 7,50 € a gioco invece di 14,99 €. Per la copisteria ordina entro il 18 dicembre, per stampare a casa entro il 23.",
-  href: "https://www.escappa.it/natale/?utm_source=omarbortolato.it&utm_medium=blog&utm_campaign=natale2026",
+  micro: "Tutto in PDF, da stampare a casa o in copisteria: nessuna spedizione da aspettare.",
+  href: "https://www.escappa.it/?utm_source=omarbortolato.it&utm_medium=blog&utm_campaign=regalo",
 };
 
 const PROMO_BY_POST: Record<string, GuidePromo> = {

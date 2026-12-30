@@ -274,9 +274,9 @@ export default async function HomePage() {
             <p className="leading-relaxed text-gray-600 mb-6">
               <DynamicAge /> anni, Padova. Padre, manager, imprenditore seriale.
               Da anni aiuto aziende e professionisti a passare dalla curiosità
-              sull&apos;AI all&apos;implementazione concreta. Non vendo corsi
-              teorici: mostro cosa ho costruito io stesso con l&apos;AI e come
-              puoi replicarlo.
+              sull&apos;AI all&apos;implementazione concreta. Niente teoria:
+              mostro cosa ho costruito io stesso con l&apos;AI e come puoi
+              replicarlo.
             </p>
             <Link
               href="/about"
