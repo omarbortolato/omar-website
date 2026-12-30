@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
     const unsubscribe = unsubscribeUrls(email);
 
     // 1. Salva su Notion
-    await saveToNotion({
+    const saved = await saveToNotion({
       email,
       name,
       guide,
@@ -123,18 +123,21 @@ export async function POST(request: NextRequest) {
         const { error: notifyError } = await resend.emails.send({
           from: "Omar Bortolato <omar@omarbortolato.it>",
           to: ["omarbortolato@gmail.com"],
-          subject: isCourse
-            ? "🧺 Nuovo iscritto a Effetto Lavatrice"
-            : isBook
-              ? "🍊 Nuova Spremuta scaricata"
-              : "📥 Nuovo iscritto guida",
+          subject: !saved
+            ? `⚠️ Iscritto NON salvato su Notion: ${email}`
+            : isCourse
+              ? "🧺 Nuovo iscritto a Effetto Lavatrice"
+              : isBook
+                ? "🍊 Nuova Spremuta scaricata"
+                : "📥 Nuovo iscritto guida",
           html: buildNotificationEmail(
             escapeHtml(email),
             safeName,
             escapeHtml(guide),
             isBook,
             escapeHtml(source),
-            marketingConsent === true
+            marketingConsent === true,
+            saved
           ),
         });
         if (notifyError) {
@@ -256,12 +259,14 @@ function buildNotificationEmail(
   guide: string,
   isBook: boolean,
   source: string,
-  marketingConsent: boolean
+  marketingConsent: boolean,
+  saved: boolean
 ): string {
   const label = isBook ? "Spremuta" : "Contenuto";
   return `
     <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #111827;">
       <h2 style="color: #1E3A8A;">📥 Nuovo iscritto</h2>
+      ${saved ? "" : `<p style="background:#FEF3C7;padding:12px;border-radius:6px;"><strong>Non è finito nel database Subscribers.</strong> Va aggiunto a mano. Di solito è perché il collegamento «n8n Content Bot» ha perso l'accesso: Notion › Subscribers › ··· › Connessioni.</p>`}
       <p><strong>Email:</strong> ${email}</p>
       ${name ? `<p><strong>Nome:</strong> ${name}</p>` : ""}
       <p><strong>${label}:</strong> ${guide || "—"}</p>
@@ -296,11 +301,11 @@ async function saveToNotion(sub: {
   guide: string;
   source: string;
   marketingConsent: boolean;
-}): Promise<void> {
+}): Promise<boolean> {
   const notionKey = process.env.NOTION_API_KEY;
   if (!notionKey) {
     console.warn("[subscribe] NOTION_API_KEY not configured — skipping Notion save");
-    return;
+    return false;
   }
 
   const today = new Date().toISOString().split("T")[0];
@@ -356,8 +361,11 @@ async function saveToNotion(sub: {
     if (!res.ok) {
       const body = await res.json();
       console.error("[subscribe] Notion save error:", res.status, body);
+      return false;
     }
+    return true;
   } catch (error) {
     console.error("[subscribe] Notion save failed:", error);
+    return false;
   }
 }

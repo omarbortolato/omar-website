@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Resend } from "resend";
 import {
   isValidToken,
   normalizeEmail,
@@ -53,7 +54,7 @@ export async function POST(request: NextRequest) {
           body: JSON.stringify({
             properties: {
               "Consenso marketing": { checkbox: false },
-              "Stato sequenza": { select: { name: "cancellato" } },
+              "Stato sequenza": { select: { name: "disiscritto" } },
             },
           }),
         });
@@ -64,6 +65,20 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("[unsubscribe] failed:", error);
+    // Chi si cancella non deve restare in lista per un guasto nostro: lo si dice a Omar.
+    if (process.env.RESEND_API_KEY) {
+      try {
+        const { error: mailError } = await new Resend(process.env.RESEND_API_KEY).emails.send({
+          from: "Omar Bortolato <omar@omarbortolato.it>",
+          to: ["omarbortolato@gmail.com"],
+          subject: `⚠️ Da cancellare a mano: ${email}`,
+          text: `${email} si è cancellato dal sito, ma Notion non ha risposto. Nel database Subscribers va messo «disiscritto» e tolto il consenso.`,
+        });
+        if (!mailError) return NextResponse.json({ success: true });
+      } catch (mailError) {
+        console.error("[unsubscribe] notify failed:", mailError);
+      }
+    }
     return NextResponse.json({ error: "Errore interno." }, { status: 500 });
   }
 }
