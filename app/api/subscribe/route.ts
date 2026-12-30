@@ -1,13 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 import { getBook } from "@/lib/books";
-
-import {
-  escapeHtml,
-  NOTION_VERSION,
-  SUBSCRIBERS_DB_ID,
-  unsubscribeUrls,
-} from "@/lib/subscribers";
+import { HUB_PIPELINE_URL, saveLead } from "@/lib/hub-leads";
+import { escapeHtml, unsubscribeUrls } from "@/lib/subscribers";
 
 const SITE = "https://www.omarbortolato.it";
 const COURSE = "effetto-lavatrice";
@@ -32,6 +27,16 @@ async function resolveDownload(guide: string): Promise<string | null> {
     if (book?.pdfUrl) return new URL(book.pdfUrl, SITE).toString();
   }
   return null;
+}
+
+/** Il percorso della pagina da cui arriva l'iscrizione, per il CRM. Solo se è del sito. */
+function pageOf(request: NextRequest): string {
+  try {
+    const url = new URL(request.headers.get("referer") ?? "");
+    return url.hostname.endsWith("omarbortolato.it") ? url.pathname.slice(0, 200) : "";
+  } catch {
+    return "";
+  }
 }
 
 export async function POST(request: NextRequest) {
@@ -69,12 +74,14 @@ export async function POST(request: NextRequest) {
     const safeName = escapeHtml(name);
     const unsubscribe = unsubscribeUrls(email);
 
-    // 1. Salva su Notion
-    const saved = await saveToNotion({
+    // 1. Nel CRM della Hub, come lead seguito da Omar
+    const saved = await saveLead({
       email,
       name,
       guide,
       source,
+      page: pageOf(request),
+      isCourse,
       marketingConsent: marketingConsent === true,
     });
 
@@ -124,7 +131,7 @@ export async function POST(request: NextRequest) {
           from: "Omar Bortolato <omar@omarbortolato.it>",
           to: ["omarbortolato@gmail.com"],
           subject: !saved
-            ? `⚠️ Iscritto NON salvato su Notion: ${email}`
+            ? `⚠️ Iscritto NON salvato nella Hub: ${email}`
             : isCourse
               ? "🧺 Nuovo iscritto a Effetto Lavatrice"
               : isBook
@@ -266,106 +273,16 @@ function buildNotificationEmail(
   return `
     <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #111827;">
       <h2 style="color: #1E3A8A;">📥 Nuovo iscritto</h2>
-      ${saved ? "" : `<p style="background:#FEF3C7;padding:12px;border-radius:6px;"><strong>Non è finito nel database Subscribers.</strong> Va aggiunto a mano. Di solito è perché il collegamento «n8n Content Bot» ha perso l'accesso: Notion › Subscribers › ··· › Connessioni.</p>`}
+      ${saved ? "" : `<p style="background:#FEF3C7;padding:12px;border-radius:6px;"><strong>Non è finito nel CRM della Hub.</strong> Va aggiunto a mano, con questi dati.</p>`}
       <p><strong>Email:</strong> ${email}</p>
       ${name ? `<p><strong>Nome:</strong> ${name}</p>` : ""}
       <p><strong>${label}:</strong> ${guide || "—"}</p>
       <p><strong>Provenienza:</strong> ${source}</p>
       <p><strong>Consenso aggiornamenti:</strong> ${marketingConsent ? "sì" : "no"}</p>
       <p style="margin-top: 24px;">
-        <a href="https://www.notion.so/quantum-wealth/c3a083f7da8340bd923d3e4312aafae2"
-           style="color: #1E3A8A;">Vedi su Notion →</a>
+        <a href="${HUB_PIPELINE_URL}"
+           style="color: #1E3A8A;">Apri il CRM →</a>
       </p>
     </div>
   `;
-}
-
-// ─── Notion save ──────────────────────────────────────────────────────────────
-
-/**
- * Salva l'iscritto su Notion.
- *
- * Oltre a email e nome registra ciò che serve per agganciare in futuro una sequenza
- * email senza dover rifare nulla:
- *   · Tag provenienza — da quale pagina è arrivata l'iscrizione
- *   · Consenso marketing — spunta separata e facoltativa, mai preselezionata
- *   · Data consenso — quando è stato dato: senza data il consenso non è dimostrabile
- *   · Sequenza / Stato sequenza — restano vuoti finché una sequenza non esiste
- *
- * Il consenso è distinto dalla consegna del file: chi non lo dà riceve comunque
- * il download e non entra in nessuna sequenza.
- */
-async function saveToNotion(sub: {
-  email: string;
-  name: string;
-  guide: string;
-  source: string;
-  marketingConsent: boolean;
-}): Promise<boolean> {
-  const notionKey = process.env.NOTION_API_KEY;
-  if (!notionKey) {
-    console.warn("[subscribe] NOTION_API_KEY not configured — skipping Notion save");
-    return false;
-  }
-
-  const today = new Date().toISOString().split("T")[0];
-
-  try {
-    const res = await fetch("https://api.notion.com/v1/pages", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${notionKey}`,
-        "Content-Type": "application/json",
-        "Notion-Version": NOTION_VERSION,
-      },
-      body: JSON.stringify({
-        parent: { database_id: SUBSCRIBERS_DB_ID },
-        properties: {
-          Email: {
-            title: [{ text: { content: sub.email } }],
-          },
-          Nome: {
-            rich_text: [{ text: { content: sub.name } }],
-          },
-          Guida: {
-            select: { name: sub.guide },
-          },
-          Data: {
-            date: { start: today },
-          },
-          Source: {
-            select: { name: "website" },
-          },
-          "Tag provenienza": {
-            multi_select: [{ name: sub.source }],
-          },
-          "Consenso marketing": {
-            checkbox: sub.marketingConsent,
-          },
-          ...(sub.marketingConsent
-            ? { "Data consenso": { date: { start: today } } }
-            : {}),
-          "Stato sequenza": {
-            select: { name:
-                sub.guide === COURSE
-                  ? "lista d'attesa"
-                  : sub.marketingConsent
-                    ? "da agganciare"
-                    : "nessuna",
-            },
-          },
-        },
-      }),
-    });
-
-    if (!res.ok) {
-      const body = await res.json();
-      console.error("[subscribe] Notion save error:", res.status, body);
-      return false;
-    }
-    return true;
-  } catch (error) {
-    console.error("[subscribe] Notion save failed:", error);
-    return false;
-  }
 }

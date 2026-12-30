@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Check, Gift, X } from "lucide-react";
 import { AiDisclosure } from "@/components/ui/ai-disclosure";
 import { LessonVideo } from "@/components/course/lesson-video";
+import { Highlight } from "@/components/ui/highlight";
 import { WaitlistForm } from "@/components/course/waitlist-form";
 
 /* Lista d'attesa del corso «Effetto Lavatrice». Il testo è quello approvato da Omar su Notion
@@ -10,7 +11,7 @@ import { WaitlistForm } from "@/components/course/waitlist-form";
    Il prezzo pieno non si scrive mai barrato finché non è stato davvero applicato. */
 
 export const metadata: Metadata = {
-  title: "Effetto Lavatrice: smetti di fare tutto a mano",
+  title: "Effetto Lavatrice: avvia il programma e goditi il tempo ritrovato",
   description:
     "Il corso pratico per organizzarti con principi che non invecchiano e gli strumenti migliori di oggi. La prima lezione è gratis.",
   alternates: { canonical: "https://www.omarbortolato.it/effetto-lavatrice" },
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "it_IT",
     url: "https://www.omarbortolato.it/effetto-lavatrice",
-    title: "Smetti di fare tutto a mano. Con i panni l'hai già fatto.",
+    title: "Avvia il programma! E goditi il tempo ritrovato",
     description: "Effetto Lavatrice, il corso. La prima lezione è gratis.",
     images: [{ url: "/images/effetto-lavatrice/share.jpg", width: 1200, height: 630 }],
   },
@@ -66,7 +67,10 @@ export default function EffettoLavatricePage() {
               Effetto Lavatrice, il corso
             </p>
             <h1 className="mt-3 text-4xl font-bold leading-tight tracking-tight text-gray-900 md:text-5xl">
-              Smetti di fare tutto a mano. Con i panni l&apos;hai già fatto.
+              Avvia il programma!{" "}
+              <span className="block">
+                <Highlight>E goditi il tempo{"\u00a0"}ritrovato</Highlight>
+              </span>
             </h1>
             <p className="mt-5 text-lg leading-relaxed text-gray-600">
               È il corso che sto registrando per chi arriva a sera stanco e con la lista ancora

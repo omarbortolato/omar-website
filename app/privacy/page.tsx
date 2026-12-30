@@ -118,7 +118,8 @@ export default function PrivacyPage() {
           </p>
           <ul>
             <li><strong>Vercel</strong>, per l&apos;hosting del sito.</li>
-            <li><strong>Notion</strong>, dove sono archiviati gli iscritti alle guide e alla lista d&apos;attesa.</li>
+            <li><strong>Sidelia</strong>, che gestisce il CRM in cui sono archiviati gli iscritti alle guide e alla lista d&apos;attesa. I dati stanno su un server in Finlandia.</li>
+            <li><strong>Notion</strong>, dove restano archiviati gli iscritti alle guide raccolti fino a dicembre 2026.</li>
             <li><strong>Resend</strong>, per l&apos;invio delle email.</li>
             <li><strong>Cal.com</strong>, per le prenotazioni delle call.</li>
           </ul>

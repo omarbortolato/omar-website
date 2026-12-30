@@ -6,8 +6,6 @@ import { createHmac, timingSafeEqual } from "crypto";
    ha già, mescolata con un'etichetta: così non serve una variabile in più, e
    dalla firma non si risale alla chiave.                                      */
 
-export const SUBSCRIBERS_DB_ID = "c3a083f7da8340bd923d3e4312aafae2";
-export const NOTION_VERSION = "2022-06-28";
 const SITE = "https://www.omarbortolato.it";
 
 export function escapeHtml(value: string): string {
@@ -23,9 +21,16 @@ export function normalizeEmail(value: string): string {
   return value.trim().toLowerCase();
 }
 
-function sign(email: string): string | null {
-  const secret = process.env.UNSUBSCRIBE_SECRET || process.env.NOTION_API_KEY;
-  if (!secret) return null;
+/** La prima chiave firma; in verifica valgono tutte, così un link già spedito non smette di funzionare. */
+function secrets(): string[] {
+  return [
+    process.env.UNSUBSCRIBE_SECRET,
+    process.env.HUB_LEAD_SECRET,
+    process.env.NOTION_API_KEY,
+  ].filter((s): s is string => Boolean(s));
+}
+
+function sign(email: string, secret: string): string {
   return createHmac("sha256", `unsubscribe:${secret}`)
     .update(normalizeEmail(email))
     .digest("hex")
@@ -33,8 +38,8 @@ function sign(email: string): string | null {
 }
 
 export function unsubscribeQuery(email: string): string | null {
-  const t = sign(email);
-  return t ? `e=${encodeURIComponent(normalizeEmail(email))}&t=${t}` : null;
+  const [secret] = secrets();
+  return secret ? `e=${encodeURIComponent(normalizeEmail(email))}&t=${sign(email, secret)}` : null;
 }
 
 export function unsubscribeUrls(email: string): { page: string; oneClick: string } | null {
@@ -43,7 +48,10 @@ export function unsubscribeUrls(email: string): { page: string; oneClick: string
 }
 
 export function isValidToken(email: string, token: string): boolean {
-  const expected = sign(email);
-  if (!expected || token.length !== expected.length) return false;
-  return timingSafeEqual(Buffer.from(expected), Buffer.from(token));
+  return secrets().some((secret) => {
+    const expected = sign(email, secret);
+    return (
+      token.length === expected.length && timingSafeEqual(Buffer.from(expected), Buffer.from(token))
+    );
+  });
 }
