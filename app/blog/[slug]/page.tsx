@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { CoverImage } from "@/components/ui/cover-image";
 import { AiDisclosure } from "@/components/ui/ai-disclosure";
 import { CopyCodeButtons } from "@/components/ui/copy-code-buttons";
+import { CourseArticleCard } from "@/components/course/course-promo";
 import { getBlogPost, getBlogPosts } from "@/lib/notion";
 import { guidePromoForPost } from "@/lib/guides";
 
@@ -152,9 +153,11 @@ export default async function BlogPostPage(
           )}
           <CopyCodeButtons selector="[data-article-body]" />
 
+          <CourseArticleCard />
+
           {/* Guida collegata all'articolo, se ce n'è una */}
           {guidePromo && (
-            <div className="mt-14 rounded-2xl border border-primary-800/15 bg-primary-800/5 p-6 md:p-8">
+            <div className="mt-6 rounded-2xl border border-primary-800/15 bg-primary-800/5 p-6 md:p-8">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-green-200 bg-green-50 px-2.5 py-0.5 text-xs font-semibold text-green-700">
                 <BookOpen size={10} />
                 {guidePromo.label ?? "Guida gratuita"}

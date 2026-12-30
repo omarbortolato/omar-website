@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 
 const navLinks = [
   { href: "/", label: "Home" },
+  { href: "/effetto-lavatrice", label: "Corso", featured: true },
   { href: "/about", label: "About" },
   { href: "/progetti", label: "Progetti" },
   { href: "/blog", label: "Blog" },
@@ -41,14 +42,16 @@ export function Header() {
         </Link>
 
         {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-1">
+        <nav className="hidden lg:flex items-center gap-1">
           {navLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
               className={cn(
                 "px-3 py-2 rounded-md text-sm font-medium transition-colors",
-                pathname === link.href
+                link.featured
+                  ? "bg-primary-800 text-white hover:bg-primary-900"
+                  : pathname === link.href
                   ? "text-primary-800 bg-primary-50"
                   : "text-gray-600 hover:text-primary-800 hover:bg-gray-50"
               )}
@@ -59,7 +62,7 @@ export function Header() {
         </nav>
 
         {/* CTA button */}
-        <div className="hidden md:block">
+        <div className="hidden lg:block">
           <Button asChild size="sm" variant="accent">
             <Link href="/collabora">Parliamo</Link>
           </Button>
@@ -67,7 +70,7 @@ export function Header() {
 
         {/* Mobile menu toggle */}
         <button
-          className="md:hidden p-2 rounded-md text-gray-600 hover:text-primary-800"
+          className="lg:hidden p-2 rounded-md text-gray-600 hover:text-primary-800"
           onClick={() => setMobileOpen(!mobileOpen)}
           aria-label="Toggle menu"
         >
@@ -77,7 +80,7 @@ export function Header() {
 
       {/* Mobile nav */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-border/40 bg-background px-4 py-3 space-y-1">
+        <div className="lg:hidden border-t border-border/40 bg-background px-4 py-3 space-y-1">
           {navLinks.map((link) => (
             <Link
               key={link.href}
@@ -85,7 +88,9 @@ export function Header() {
               onClick={() => setMobileOpen(false)}
               className={cn(
                 "block px-3 py-2 rounded-md text-sm font-medium transition-colors",
-                pathname === link.href
+                link.featured
+                  ? "bg-primary-800 text-white hover:bg-primary-900"
+                  : pathname === link.href
                   ? "text-primary-800 bg-primary-50"
                   : "text-gray-600 hover:text-primary-800 hover:bg-gray-50"
               )}

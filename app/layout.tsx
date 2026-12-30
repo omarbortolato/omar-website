@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import { CourseBar } from "@/components/course/course-bar";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { OpenPanelComponent } from "@openpanel/nextjs";
@@ -65,6 +66,7 @@ export default function RootLayout({
           trackAttributes={true}
         />
         <div className="flex min-h-screen flex-col">
+          <CourseBar />
           <Header />
           <main className="flex-1">{children}</main>
           <Footer />

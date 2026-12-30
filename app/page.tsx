@@ -18,6 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
+import { CourseHomeSection } from "@/components/course/course-promo";
 import { DynamicAge } from "@/components/DynamicAge";
 import { getBlogPosts } from "@/lib/notion";
 
@@ -232,23 +233,9 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ── 2. BANNER GUIDA GRATUITA ─────────────────────────────────────────── */}
-      <div className="bg-accent-500">
-        <div className="container mx-auto max-w-5xl px-4 py-3">
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 text-center sm:text-left">
-            <span className="text-sm font-semibold text-white">
-              Nuova guida gratuita: come ho costruito questo sito con Claude Code
-            </span>
-            <Link
-              href="/guide/come-ho-costruito-questo-sito"
-              className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-xs font-bold text-accent-600 transition-opacity hover:opacity-90 whitespace-nowrap"
-            >
-              Scarica gratis
-              <ArrowRight size={12} />
-            </Link>
-          </div>
-        </div>
-      </div>
+      {/* ── 2. IL CORSO ──────────────────────────────────────────────────────── */}
+      {/* Al posto della striscia della guida, che resta nella sezione 8. */}
+      <CourseHomeSection />
 
       {/* ── 3. CREDIBILITY STRIP ─────────────────────────────────────────────── */}
       <section className="border-y border-gray-100 bg-white">
